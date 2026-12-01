@@ -1,0 +1,258 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap");
+
+/*
+ * Visual refinement for landing_desktop.html.
+ * Keeps Santa Josefina's navy and terracotta identity and all existing copy.
+ * The page loads this file before its embedded styles, so the focused rules
+ * below use specificity and !important only where they need to win that cascade.
+ */
+:root {
+  --sj-ink: #10233f;
+  --sj-terracotta: #c9402a;
+  --sj-paper: #fffefa;
+  --sj-line: #d9d5ce;
+  --sj-muted: #526174;
+}
+
+html {
+  background: var(--sj-paper);
+}
+
+body {
+  font-family: "Source Sans 3", "Avenir Next", "Segoe UI", sans-serif !important;
+  background: var(--sj-paper) !important;
+  color: var(--sj-ink) !important;
+  letter-spacing: 0.005em;
+}
+
+.site-header {
+  background: var(--sj-paper) !important;
+  backdrop-filter: none !important;
+  border-bottom-color: var(--sj-line) !important;
+}
+
+.site-header.scrolled {
+  box-shadow: 0 3px 12px rgba(16, 35, 63, 0.07) !important;
+}
+
+.btn {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-weight: 650 !important;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease !important;
+}
+
+.btn:hover {
+  transform: none !important;
+}
+
+.btn-primary {
+  background: var(--sj-terracotta) !important;
+}
+
+.btn-primary:hover {
+  background: #a83220 !important;
+}
+
+.btn-ghost {
+  border-radius: 4px !important;
+}
+
+/* Keep the real estate photograph and its legibility treatment; no decorative gradient is added. */
+.hero-media::after {
+  background: linear-gradient(90deg, rgba(10, 25, 46, 0.94) 0%, rgba(10, 25, 46, 0.78) 50%, rgba(10, 25, 46, 0.36) 100%) !important;
+}
+
+.eyebrow {
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  color: #f0c2b6 !important;
+  letter-spacing: 0.11em !important;
+}
+
+.hero h1,
+h2,
+.hero-card h2,
+.contact-card h3 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  letter-spacing: -0.02em !important;
+}
+
+.hero h1 {
+  max-width: 13ch !important;
+  line-height: 1.08 !important;
+}
+
+/* Flatten the information panel: the hero should read as one composition, not a card inside a hero. */
+.hero-card {
+  background: rgba(16, 35, 63, 0.36) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.42) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 8px 28px !important;
+}
+
+.hero-card h2,
+.hero-card p,
+.hero-card .mini-list li {
+  color: #fff !important;
+}
+
+.hero-card .mini-list li {
+  line-height: 1.55 !important;
+}
+
+.hero-card .micro {
+  color: #e2e8ef !important;
+  text-align: left !important;
+}
+
+.trust {
+  border-bottom-color: var(--sj-line) !important;
+}
+
+.trust-item {
+  font-weight: 550 !important;
+}
+
+.section {
+  padding-block: clamp(56px, 7vw, 88px) !important;
+}
+
+.section-head {
+  margin-bottom: 36px !important;
+}
+
+.kicker {
+  letter-spacing: 0.08em !important;
+  text-transform: none !important;
+  font-weight: 650 !important;
+}
+
+/* Information is carried by typography and separators rather than repeated floating cards. */
+.pain-grid {
+  gap: 0 !important;
+}
+
+.pain {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sj-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 20px 10px !important;
+}
+
+.pillars {
+  gap: 0 36px !important;
+}
+
+.pillar {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sj-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 24px 4px !important;
+}
+
+.pillar::after {
+  display: none !important;
+}
+
+.pillar .ico {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin-bottom: 10px !important;
+}
+
+.pillar .ico .icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.step {
+  border-radius: 2px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+
+.compare {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+.magnet {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.magnet::after {
+  display: none !important;
+}
+
+/* Remove the nested white card treatment while keeping the property's image and details. */
+.magnet-card {
+  background: transparent !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 0 0 24px !important;
+}
+
+.magnet-card span {
+  color: #e1e8ef !important;
+}
+
+.magnet-card img {
+  border-radius: 2px !important;
+}
+
+.faq-item {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+.cta-section {
+  background: var(--sj-paper) !important;
+}
+
+.form-card {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.contact-card {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 980px) {
+  .hero-card {
+    border-left: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.42) !important;
+    padding: 24px 0 0 !important;
+  }
+
+  .magnet-card {
+    border-left: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+    padding: 22px 0 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
