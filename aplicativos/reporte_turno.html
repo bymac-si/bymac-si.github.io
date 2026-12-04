@@ -80,6 +80,10 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monos
 
 <div class="card">
 <label>Vista previa del mensaje</label>
+<div class="b" style="margin:0 0 10px;align-items:center">
+<label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" id="inc" checked style="width:auto"> Incluir dotación, ausencias, permisos y vacaciones</label>
+<button class="sm" id="bx">↻ Personal</button>
+</div>
 <pre id="prev"></pre>
 <div class="b">
 <button class="p" id="bsave">💾 Solo guardar</button>
@@ -270,11 +274,12 @@ function text(d){
     '❄️ Zonas congelado: ' + (d.zcong || '-'),
     '🧊 Zonas frío: ' + (d.zfrio || '-'),
     '📦 B2C Congelado confirmadas: ' + (d.b2cc || '-'),
-    '📦 B2C Frío confirmadas: ' + (d.b2cf || '-'),
+    '📦 B2C Frío confirmadas: ' + (d.b2cf || '-')
+  ].concat(($('inc') && $('inc').checked && EXTRA) ? ['', EXTRA] : [], [
     '',
     '*Observaciones para turno entrante:*',
     d.obs || 'Sin observaciones'
-  ].join('\n');
+  ]).join('\n');
 }
 
 function msg(t, err){
@@ -743,6 +748,64 @@ $('vsave').onclick = function(){
     .catch(function(e){ b.disabled = false; mm('vmsg', 'Error al guardar: ' + errt(e), 1); });
 };
 
+/* ====================== Personal dentro del reporte escrito ====================== */
+var EXTRA = '';
+function buildExtra(dot, saved, f, tu){
+  var P = dot.filter(function(p){ return p.turno === tu && worksOn(p.dias, f); });
+  if (!P.length) return '';
+  var cnt = { Gruero:0, Operario:0, Supervisor:0 };
+  var g = { Ausente:[], Licencia:[], Atraso:[], Permiso:[], Vacaciones:[] };
+  P.forEach(function(p){
+    cnt[p.rol]++;
+    var s = saved.filter(function(x){ return nz(x.nombre) === nz(p.nombre); })[0];
+    var e = s ? s.estado : auto(p.nombre, f);
+    if (g[e]) g[e].push({ p:p, obs: s ? s.obs : '' });
+  });
+  var RS = { Gruero:'Grúa', Operario:'Picker', Supervisor:'Sup.' };
+  function det(o, kind){
+    var n = o.p.nombre, a, p, v;
+    if (kind === 'aus' || kind === 'lic') {
+      a = AUS.filter(function(u){ return u.desde <= f && u.hasta >= f && same(u.nombre, n); })[0];
+      return n + ' (' + RS[o.p.rol] + ') – ' + (a ? a.tipo : (kind === 'lic' ? 'Licencia' : 'Ausente')) + (o.obs ? ': ' + o.obs : '');
+    }
+    if (kind === 'per') {
+      p = PER.filter(function(x){ return x.fecha === f && same(x.nombre, n); })[0];
+      return n + ' (' + RS[o.p.rol] + ')' + (p ? ' – ' + p.hIni + '–' + p.hFin + (p.motivo ? ', ' + p.motivo : '') : '');
+    }
+    if (kind === 'vac') {
+      v = VAC.sol.filter(function(s){ return s.estado !== 'Anulada' && s.desde <= f && s.hasta >= f && same(s.nombre, n); })[0];
+      return n + ' (' + RS[o.p.rol] + ')' + (v ? ' – hasta ' + fmtDate(v.hasta) : '');
+    }
+    return n + ' (' + RS[o.p.rol] + ')' + (o.obs ? ' – ' + o.obs : '');
+  }
+  function blk(icon, title, arr, kind){
+    return arr.length ? icon + ' *' + title + ' (' + arr.length + '):*\n' + arr.map(function(o){ return '• ' + det(o, kind); }).join('\n')
+                      : icon + ' *' + title + ':* Sin novedades';
+  }
+  var aus = g.Ausente.concat(g.Licencia);
+  return [
+    '👥 *Dotación ' + tu + ':* Grúas ' + cnt.Gruero + ' · Pickers ' + cnt.Operario + ' · Supervisores ' + cnt.Supervisor,
+    blk('🚫', 'Ausencias', g.Ausente, 'aus').replace(/^🚫 \*Ausencias/, '🚫 *Ausencias'),
+    g.Licencia.length ? blk('🩺', 'Licencias', g.Licencia, 'lic') : '',
+    g.Atraso.length ? blk('⏰', 'Atrasos', g.Atraso, 'atr') : '',
+    blk('📝', 'Permisos', g.Permiso, 'per'),
+    blk('🏖️', 'Vacaciones', g.Vacaciones, 'vac')
+  ].filter(Boolean).join('\n');
+}
+function refreshExtra(){
+  var f = $('fecha').value, tu = $('turno').value;
+  if (!f) return;
+  Promise.all([
+    getDot(isoWeek(f)),
+    api('p_asis_get', { fecha: f }).catch(function(){ return []; }),
+    loadAux()
+  ]).then(function(r){ EXTRA = buildExtra(r[0] || [], r[1] || [], f, tu); upd(); }).catch(function(){});
+}
+$('fecha').addEventListener('change', refreshExtra);
+$('turno').addEventListener('change', refreshExtra);
+$('inc').addEventListener('change', upd);
+$('bx').onclick = refreshExtra;
+
 /* ====================== Navegación ====================== */
 var INIT = {};
 document.querySelectorAll('.nv').forEach(function(b){
@@ -753,6 +816,7 @@ document.querySelectorAll('.nv').forEach(function(b){
     b.setAttribute('aria-current', 'true');
     window.scrollTo(0, 0);
     if (go === 'his') $('his').scrollIntoView({ behavior: 'smooth' });
+    if (go === 'rep' || go === 'his') refreshExtra();
     if (go === 'dot' && !INIT.dot) { INIT.dot = 1; loadDot(); }
     if (go === 'asi') loadAsi();
     if (go === 'aus') { ensureNames(); loadAus(); }
@@ -763,6 +827,7 @@ document.querySelectorAll('.nv').forEach(function(b){
 
 upd();
 loadHist();
+refreshExtra();
 </script>
 </body>
 </html>
