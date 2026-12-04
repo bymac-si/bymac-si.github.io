@@ -6,10 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reporte de turno</title>
 <link rel="icon" href="https://www.icbfs.cl/wp-content/uploads/2022/01/cropped-favicon-32x32.jpg" sizes="32x32">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d22;--mut:#6c6c78;--mu:#6c6c78;--line:#e2e2e8;--brand:#ed2750;--soft:#fdecef;--ok:#1a8f4d;--er:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#131316;--card:#1c1c21;--ink:#f2f2f5;--mut:#9b9ba7;--mu:#9b9ba7;--line:#2c2c34;--soft:#3a1821;--ok:#3ccf7a;--er:#ff6b6b}}
 *,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 .app{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
@@ -19,7 +21,7 @@ aside img{width:140px;height:auto;display:block;margin:0 auto 14px}
 .nv:hover{background:rgba(255,255,255,.14)}
 .nv[aria-current=true]{background:#fff;color:var(--brand);opacity:1}
 .nv:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
-main{padding:24px;max-width:760px;width:100%}
+main{padding:24px;max-width:900px;width:100%}
 h1{font-size:22px;margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -35,9 +37,12 @@ button.w{background:#25d366;border-color:#25d366;color:#04210f}
 pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 .msg{font-size:14px;min-height:1.3em;margin-top:8px;color:var(--ok);font-weight:600}
 .msg.e{color:var(--er)}
-.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .it:first-child{border-top:0}
+.it select,.it input{width:auto;padding:6px 8px}
 .sm{padding:4px 10px;font-size:13px}
+.mu{color:var(--mut);font-size:13px}
+.nm{flex:1;min-width:180px}
 @media (max-width:760px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}aside img{width:40px;margin:0 8px 0 0}main{padding:16px}}
 </style>
 </head>
@@ -47,8 +52,16 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monos
 <img src="https://www.icbfs.cl/wp-content/uploads/2022/02/logo-icbfs.png" alt="ICB Food Service">
 <button class="nv" data-go="rep" aria-current="true">Reporte</button>
 <button class="nv" data-go="his">Historial</button>
+<button class="nv" data-go="dot">Dotación</button>
+<button class="nv" data-go="asi">Asistencia</button>
+<button class="nv" data-go="aus">Ausencias</button>
+<button class="nv" data-go="per">Permisos</button>
+<button class="nv" data-go="vac">Vacaciones</button>
 </aside>
 <main>
+
+<!-- ============ REPORTE + HISTORIAL ============ -->
+<section class="pn" id="pn-rep">
 <h1>📋 Reporte de turno</h1>
 
 <div class="card" id="rep"><div class="g">
@@ -85,6 +98,100 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monos
 <div id="hist"></div>
 <div class="b"><button id="bref">↻ Actualizar</button></div>
 </div>
+</section>
+
+<!-- ============ DOTACIÓN ============ -->
+<section class="pn" id="pn-dot" hidden>
+<h1>👥 Dotación</h1>
+<div class="card">
+<div class="g">
+<div class="h"><label>Fecha dentro de la semana</label><input type="date" id="dsem"></div>
+<div class="h"><label>Cargar PDF de dotación</label><input type="file" id="dpdf" accept="application/pdf"></div>
+</div>
+<div class="mu" id="dsl" style="margin-top:8px"></div>
+<div class="b"><button id="dload">↻ Cargar semana desde planilla</button><button class="p" id="dsave">💾 Guardar dotación</button></div>
+<div class="msg" id="dmsg"></div>
+</div>
+<div id="dotl"></div>
+<div class="card">
+<label>Agregar colaborador manualmente</label>
+<div class="g">
+<div class="f"><input id="dn" placeholder="Nombre completo"></div>
+<div class="h"><select id="dr"><option value="Operario">Operario (picker)</option><option value="Gruero">Gruero (grúa)</option><option value="Supervisor">Supervisor</option></select></div>
+<div class="h"><select id="dt"></select></div>
+<div class="f"><select id="dd"></select></div>
+</div>
+<div class="b"><button id="dadd">+ Agregar</button></div>
+</div>
+</section>
+
+<!-- ============ ASISTENCIA ============ -->
+<section class="pn" id="pn-asi" hidden>
+<h1>✅ Asistencia</h1>
+<div class="card">
+<div class="g">
+<div class="h"><label>Fecha</label><input type="date" id="af"></div>
+<div class="h"><label>Turno</label><select id="at"></select></div>
+</div>
+<div class="b"><button id="aload">↻ Cargar</button><button id="aall">Todos presentes</button><button class="p" id="asave">💾 Guardar asistencia</button></div>
+<div class="mu" id="asum" style="margin-top:8px"></div>
+<div class="msg" id="amsg"></div>
+</div>
+<div id="asil"></div>
+</section>
+
+<!-- ============ AUSENCIAS ============ -->
+<section class="pn" id="pn-aus" hidden>
+<h1>🚫 Ausencias</h1>
+<div class="card"><div class="g">
+<div class="f"><label>Colaborador</label><input id="un" list="dlnames" placeholder="Nombre"></div>
+<div class="h"><label>Desde</label><input type="date" id="ud"></div>
+<div class="h"><label>Hasta</label><input type="date" id="uh"></div>
+<div class="f"><label>Tipo</label><select id="ut"></select></div>
+<div class="f"><label>Observaciones</label><input id="uo"></div>
+</div>
+<div class="b"><button class="p" id="usave">💾 Registrar ausencia</button></div>
+<div class="msg" id="umsg"></div></div>
+<div class="card"><label>Últimas ausencias</label><div id="ausl"></div></div>
+</section>
+
+<!-- ============ PERMISOS ============ -->
+<section class="pn" id="pn-per" hidden>
+<h1>📝 Permisos</h1>
+<div class="card"><div class="g">
+<div class="f"><label>Trabajador</label><input id="pn" list="dlnames" placeholder="Nombre"></div>
+<div class="h"><label>RUT</label><input id="pr"></div>
+<div class="h"><label>Ciudad</label><input id="pc"></div>
+<div class="h"><label>Fecha</label><input type="date" id="pf"></div>
+<div class="h"><label>Tipo</label><select id="pt"><option value="con">Con goce de remuneración</option><option value="sin">Sin goce de remuneración</option></select></div>
+<div class="h"><label>Hora inicio</label><input type="time" id="phi"></div>
+<div class="h"><label>Hora término</label><input type="time" id="phf"></div>
+<div class="f"><label>Motivo</label><input id="pm"></div>
+<div class="f"><label>Autoriza</label><input id="pa"></div>
+</div>
+<div class="b"><button class="p" id="psave">💾 Guardar permiso</button></div>
+<div class="msg" id="pmsg"></div></div>
+<div class="card"><label>Últimos permisos</label><div id="perl"></div></div>
+</section>
+
+<!-- ============ VACACIONES ============ -->
+<section class="pn" id="pn-vac" hidden>
+<h1>🏖️ Vacaciones</h1>
+<div class="card"><div class="g">
+<div class="f"><label>Colaborador</label><input id="vn" list="dlnames" placeholder="Nombre"></div>
+<div class="h"><label>RUT</label><input id="vr"></div>
+<div class="h"><label>Saldo inicial registrado</label><input id="vs" disabled></div>
+<div class="h"><label>Desde</label><input type="date" id="vd"></div>
+<div class="h"><label>Hasta</label><input type="date" id="vh"></div>
+<div class="h"><label>Días (lun–vie, editable)</label><input type="number" min="0" id="vdi"></div>
+<div class="h"><label>Observaciones</label><input id="vo"></div>
+</div>
+<div class="b"><button class="p" id="vsave">💾 Registrar vacaciones</button></div>
+<div class="msg" id="vmsg"></div></div>
+<div class="card"><label>Últimas solicitudes</label><div id="vacl"></div></div>
+</section>
+
+<datalist id="dlnames"></datalist>
 </main>
 </div>
 
@@ -114,6 +221,20 @@ function call(fn, arg, ok, fail){
        ok(r);
      })
      .catch(function(e){ fail(e); });
+}
+
+// Puente del módulo de personal: una sola función del servidor (apiPersonal en Personal.gs)
+function api(a, d){
+  return new Promise(function(ok, no){
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiPersonal(a, d);
+      return;
+    }
+    fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ accion:a, data:d }) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if (r && r.error) throw new Error(r.error); ok(r); })
+      .catch(no);
+  });
 }
 
 function data(){
@@ -292,11 +413,351 @@ $('bnew').onclick = function(){
 
 $('bref').onclick = loadHist;
 
+/* ====================== PERSONAL: utilidades ====================== */
+var TUR = ['Mañana','Tarde','Noche'];
+var DIAS = ['Lunes a Viernes','Lunes a Sábado','Martes a Sábado'];
+var ROL = { Gruero:'Grúas', Operario:'Pickers', Supervisor:'Supervisores' };
+var ESTADOS = ['Presente','Atraso','Ausente','Permiso','Vacaciones','Licencia'];
+var TIPOS_AUS = ['Falta injustificada','Falta justificada','Licencia médica','Accidente laboral','Otro'];
+var DN = { lunes:1, martes:2, miercoles:3, jueves:4, viernes:5, sabado:6, domingo:7 };
+var DC = {}, DOT = [], DOTSEM = '', ASI = [], AUS = [], PER = [], VAC = { colab:[], sol:[] };
+
+function nz(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function same(a, b){
+  var x = nz(a).split(' '), y = nz(b).split(' ');
+  if (x.length > y.length) { var t = x; x = y; y = t; }
+  return x.length >= 2 && x.every(function(w){ return y.indexOf(w) >= 0; });
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function opts(list, sel){ return list.map(function(o){ return '<option' + (o === sel ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); }
+function mm(id, t, e){ var m = $(id); m.textContent = t; m.className = 'msg' + (e ? ' e' : ''); }
+function today(){ return new Date().toLocaleDateString('en-CA'); }
+function errt(e){ return e && e.message ? e.message : String(e); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function isoWeek(s){
+  var p = s.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  var n = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - n);
+  var y = d.getUTCFullYear(), w = Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+  return y + '-W' + (w < 10 ? '0' : '') + w;
+}
+function dow(s){ var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return d || 7; }
+function worksOn(dias, f){
+  var m = /(\p{L}+) a (\p{L}+)/u.exec(dias || '');
+  if (!m) return true;
+  var a = DN[nz(m[1])], b = DN[nz(m[2])], d = dow(f);
+  return !a || !b || (d >= a && d <= b);
+}
+function bizDays(d, h){
+  if (!d || !h || h < d) return 0;
+  var n = 0, a = d.split('-'), x = new Date(+a[0], +a[1] - 1, +a[2]), e = h.split('-'), y = new Date(+e[0], +e[1] - 1, +e[2]);
+  for (; x <= y; x.setDate(x.getDate() + 1)) { var g = x.getDay(); if (g > 0 && g < 6) n++; }
+  return n;
+}
+function curSem(){ return isoWeek($('dsem').value || today()); }
+
+function getDot(sem){
+  if (sem === DOTSEM && DOT.length) return Promise.resolve(DOT);
+  if (DC[sem]) return Promise.resolve(DC[sem]);
+  return api('p_dot_get', { sem: sem }).then(function(r){ DC[sem] = r || []; return DC[sem]; });
+}
+function people(){
+  var all = DOT.slice();
+  Object.keys(DC).forEach(function(k){ all = all.concat(DC[k]); });
+  var seen = {}, out = [];
+  all.forEach(function(p){ var k = nz(p.nombre); if (!seen[k]) { seen[k] = 1; out.push(p); } });
+  return out;
+}
+function findP(n){ return people().filter(function(p){ return same(p.nombre, n); })[0]; }
+function fillNames(){
+  $('dlnames').innerHTML = people().map(function(p){ return '<option value="' + esc(p.nombre) + '">'; }).join('');
+}
+function ensureNames(){ return getDot(isoWeek(today())).then(fillNames).catch(function(){}); }
+
+/* ====================== DOTACIÓN ====================== */
+$('dt').innerHTML = opts(TUR);
+$('dd').innerHTML = opts(DIAS);
+$('dsem').value = today();
+
+function renderDot(){
+  $('dsl').textContent = 'Semana ' + curSem() + ' · ' + DOT.length + ' personas';
+  var h = '';
+  ['Gruero','Operario','Supervisor'].forEach(function(r){
+    var L = DOT.map(function(x, i){ return { x:x, i:i }; }).filter(function(o){ return o.x.rol === r; });
+    L.sort(function(a, b){ return TUR.indexOf(a.x.turno) - TUR.indexOf(b.x.turno) || a.x.nombre.localeCompare(b.x.nombre); });
+    var chips = TUR.map(function(t){ return t + ' ' + L.filter(function(o){ return o.x.turno === t; }).length; }).join(' · ');
+    h += '<div class="card"><b>' + ROL[r] + ' (' + L.length + ')</b><div class="mu">' + chips + '</div>' +
+      (L.length ? L.map(function(o){
+        return '<div class="it"><span class="nm">' + esc(o.x.nombre) + '</span>' +
+          '<select data-i="' + o.i + '" data-k="turno">' + opts(TUR, o.x.turno) + '</select>' +
+          '<select data-i="' + o.i + '" data-k="dias">' + opts(DIAS, o.x.dias) + '</select>' +
+          '<button class="sm" data-del="' + o.i + '" title="Quitar">✕</button></div>';
+      }).join('') : '<div class="it mu">Sin personas</div>') + '</div>';
+  });
+  $('dotl').innerHTML = h;
+}
+$('dotl').addEventListener('change', function(e){
+  var t = e.target;
+  if (t.dataset.k) { DOT[+t.dataset.i][t.dataset.k] = t.value; renderDot(); mm('dmsg', 'Cambio pendiente: guarda la dotación'); }
+});
+$('dotl').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-del]');
+  if (b) { DOT.splice(+b.dataset.del, 1); renderDot(); mm('dmsg', 'Persona quitada (pendiente de guardar)'); }
+});
+function loadDot(){
+  var sem = curSem();
+  mm('dmsg', 'Cargando…');
+  api('p_dot_get', { sem: sem }).then(function(r){
+    DOT = r || []; DOTSEM = sem; DC[sem] = DOT;
+    renderDot(); fillNames();
+    mm('dmsg', DOT.length ? '' : 'No hay dotación guardada para esta semana. Carga el PDF o agrega manualmente.');
+  }).catch(function(e){ mm('dmsg', 'No se pudo cargar: ' + errt(e), 1); });
+}
+$('dload').onclick = loadDot;
+$('dsem').addEventListener('change', function(){ $('dsl').textContent = 'Semana ' + curSem() + ' · pulsa «Cargar semana desde planilla»'; });
+$('dsave').onclick = function(){
+  var sem = curSem();
+  if (!DOT.length) { mm('dmsg', 'No hay personas para guardar', 1); return; }
+  var b = $('dsave'); b.disabled = true; mm('dmsg', 'Guardando…');
+  DOT.forEach(function(x){ x.sem = sem; x.id = sem + '|' + nz(x.nombre); });
+  api('p_dot_save', { sem: sem, rows: DOT }).then(function(r){
+    b.disabled = false; DOTSEM = sem; DC[sem] = DOT.slice(); fillNames();
+    mm('dmsg', '✔ Dotación guardada (' + r.filas + ' personas)');
+  }).catch(function(e){ b.disabled = false; mm('dmsg', 'Error al guardar: ' + errt(e), 1); });
+};
+$('dadd').onclick = function(){
+  var n = $('dn').value.trim();
+  if (!n) { mm('dmsg', 'Indica el nombre', 1); return; }
+  var sem = curSem();
+  DOT = DOT.filter(function(x){ return nz(x.nombre) !== nz(n); });
+  DOT.push({ id: sem + '|' + nz(n), sem: sem, nombre: n, rol: $('dr').value, turno: $('dt').value, dias: $('dd').value, origen: 'Manual' });
+  DOTSEM = sem; $('dn').value = '';
+  renderDot(); mm('dmsg', 'Agregado (pendiente de guardar)');
+};
+
+/* --- PDF "Equipo Semana N" --- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+async function parsePdf(file){
+  var pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  var rows = [], ini = '', rol = 'Operario';
+  for (var i = 1; i <= pdf.numPages; i++) {
+    var tc = await (await pdf.getPage(i)).getTextContent();
+    var t = tc.items.map(function(x){ return x.str; }).join(' ').replace(/\s+/g, ' ');
+    var m = /(\d\d)\/(\d\d)\/(\d{4}) al/.exec(t);
+    if (m && !ini) ini = m[3] + '-' + m[2] + '-' + m[1];
+    t = t.replace(/\d+\/\d+\/\d+, [\d:]+ [ap]\. ?m\. Equipo Semana \d+ [—-] CAMARA/gi, '')
+         .replace(/blob:\S+\s+\d+\/\d+/g, '')
+         .replace(/ICBFS Producción.*?Generado: [\d-]+/g, '')
+         .replace(/CAMARA\s+Jornada\s+\S+\s+Semana.*?personas/, '')
+         .replace(/(Supervisor|Gruero|Operario)\s+\d+\s+NOMBRE TURNO/g, '§$1§')
+         .replace(/NOMBRE TURNO/g, '');
+    var re = /§(Supervisor|Gruero|Operario)§|([^§.]+?)\s+Turno (Mañana|Tarde|Noche) de (\p{L}+) a (\p{L}+)\.\s*[^.§]*\./gu, x;
+    while ((x = re.exec(t))) {
+      if (x[1]) { rol = x[1]; continue; }
+      rows.push({ nombre: x[2].trim(), rol: rol, turno: x[3], dias: x[4] + ' a ' + x[5] });
+    }
+  }
+  return { ini: ini, rows: rows };
+}
+$('dpdf').onchange = function(){
+  var f = this.files[0]; if (!f) return;
+  if (!window.pdfjsLib) { mm('dmsg', 'No se cargó el lector de PDF (revisa la conexión)', 1); return; }
+  mm('dmsg', 'Leyendo PDF…');
+  parsePdf(f).then(function(r){
+    if (!r.rows.length) { mm('dmsg', 'No pude leer personas en este PDF. Agrega manualmente.', 1); return; }
+    if (r.ini) $('dsem').value = r.ini;
+    var sem = curSem();
+    DOT = r.rows.map(function(x){ x.sem = sem; x.id = sem + '|' + nz(x.nombre); x.origen = 'PDF'; return x; });
+    DOTSEM = sem; renderDot();
+    mm('dmsg', '✔ ' + DOT.length + ' personas leídas del PDF. Revisa turnos y pulsa «Guardar dotación».');
+  }).catch(function(e){ mm('dmsg', 'Error leyendo PDF: ' + errt(e), 1); });
+  this.value = '';
+};
+
+/* ====================== datos auxiliares (ausencias, permisos, vacaciones) ====================== */
+function vacCall(a, d){
+  d.clave = localStorage.getItem('rt_vc') || '';
+  return api(a, d).catch(function(e){
+    if (errt(e).indexOf('CLAVE') >= 0) {
+      var c = prompt('Clave de vacaciones:');
+      if (c === null) throw e;
+      localStorage.setItem('rt_vc', c); d.clave = c;
+      return api(a, d);
+    }
+    throw e;
+  });
+}
+function loadAux(){
+  return Promise.all([
+    api('p_aus_list', { n: 300 }).catch(function(){ return []; }),
+    api('p_perm_list', { n: 300 }).catch(function(){ return []; }),
+    vacCall('p_vac_state', { desde: '' }).catch(function(){ return null; })
+  ]).then(function(r){ AUS = r[0] || []; PER = r[1] || []; if (r[2]) VAC = r[2]; });
+}
+function auto(n, f){
+  if (VAC.sol.some(function(s){ return s.estado !== 'Anulada' && s.desde <= f && s.hasta >= f && same(s.nombre, n); })) return 'Vacaciones';
+  if (PER.some(function(p){ return p.fecha === f && same(p.nombre, n); })) return 'Permiso';
+  var a = AUS.filter(function(u){ return u.desde <= f && u.hasta >= f && same(u.nombre, n); })[0];
+  if (a) return /licencia/i.test(a.tipo) ? 'Licencia' : 'Ausente';
+  return 'Presente';
+}
+
+/* ====================== ASISTENCIA ====================== */
+$('at').innerHTML = '<option value="">Todos los turnos</option>' + TUR.map(function(t){ return '<option>' + t + '</option>'; }).join('');
+$('af').value = today();
+function renderAsi(){
+  var c = {};
+  ASI.forEach(function(x){ c[x.estado] = (c[x.estado] || 0) + 1; });
+  $('asum').textContent = ASI.length ? ASI.length + ' esperados · ' + ESTADOS.filter(function(s){ return c[s]; }).map(function(s){ return s + ' ' + c[s]; }).join(' · ') : '';
+  var h = '';
+  ['Gruero','Operario','Supervisor'].forEach(function(r){
+    var L = ASI.map(function(x, i){ return { x:x, i:i }; }).filter(function(o){ return o.x.rol === r; });
+    if (!L.length) return;
+    h += '<div class="card"><b>' + ROL[r] + ' (' + L.length + ')</b>' + L.map(function(o){
+      return '<div class="it"><span class="nm">' + esc(o.x.nombre) + ' <span class="mu">· ' + o.x.turno + '</span></span>' +
+        '<select data-i="' + o.i + '" data-k="estado">' + opts(ESTADOS, o.x.estado) + '</select>' +
+        '<input data-i="' + o.i + '" data-k="obs" placeholder="Obs." value="' + esc(o.x.obs) + '"></div>';
+    }).join('') + '</div>';
+  });
+  $('asil').innerHTML = h;
+}
+$('asil').addEventListener('change', function(e){
+  var t = e.target; if (!t.dataset.k) return;
+  ASI[+t.dataset.i][t.dataset.k] = t.value;
+  if (t.dataset.k === 'estado') renderAsi();
+});
+function loadAsi(){
+  var f = $('af').value || today(), tu = $('at').value;
+  mm('amsg', 'Cargando…');
+  Promise.all([getDot(isoWeek(f)), api('p_asis_get', { fecha: f }), loadAux()]).then(function(r){
+    var saved = r[1] || [];
+    fillNames();
+    ASI = r[0].filter(function(p){ return worksOn(p.dias, f) && (!tu || p.turno === tu); }).map(function(p){
+      var s = saved.filter(function(x){ return nz(x.nombre) === nz(p.nombre); })[0];
+      return { nombre: p.nombre, rol: p.rol, turno: p.turno, estado: s ? s.estado : auto(p.nombre, f), obs: s ? s.obs : '' };
+    });
+    renderAsi();
+    mm('amsg', ASI.length ? '' : 'No hay dotación para esa semana/turno (pestaña Dotación).', !ASI.length);
+  }).catch(function(e){ mm('amsg', 'No se pudo cargar: ' + errt(e), 1); });
+}
+$('aload').onclick = loadAsi;
+$('af').addEventListener('change', loadAsi);
+$('at').addEventListener('change', loadAsi);
+$('aall').onclick = function(){ ASI.forEach(function(x){ x.estado = 'Presente'; }); renderAsi(); };
+$('asave').onclick = function(){
+  if (!ASI.length) { mm('amsg', 'Nada que guardar', 1); return; }
+  var f = $('af').value || today(), b = $('asave'); b.disabled = true; mm('amsg', 'Guardando…');
+  api('p_asis_save', { rows: ASI.map(function(x){ return { k: f + '|' + nz(x.nombre), fecha: f, turno: x.turno, rol: x.rol, nombre: x.nombre, estado: x.estado, obs: x.obs }; }) })
+    .then(function(r){ b.disabled = false; mm('amsg', '✔ Asistencia guardada (' + r.filas + ')'); })
+    .catch(function(e){ b.disabled = false; mm('amsg', 'Error al guardar: ' + errt(e), 1); });
+};
+
+/* ====================== AUSENCIAS ====================== */
+$('ut').innerHTML = opts(TIPOS_AUS);
+$('ud').value = $('uh').value = today();
+function renderAus(){
+  $('ausl').innerHTML = AUS.length ? AUS.slice(0, 40).map(function(a){
+    return '<div class="it"><span>' + fmtDate(a.desde) + (a.hasta !== a.desde ? ' → ' + fmtDate(a.hasta) : '') + ' · <b>' + esc(a.nombre) + '</b> · ' + esc(a.tipo) + (a.obs ? ' · ' + esc(a.obs) : '') + '</span><button class="sm" data-id="' + esc(a.id) + '">Eliminar</button></div>';
+  }).join('') : '<div class="it mu">Sin ausencias registradas</div>';
+}
+function loadAus(){
+  api('p_aus_list', { n: 60 }).then(function(r){ AUS = r || []; renderAus(); }).catch(function(e){ mm('umsg', 'No se pudo cargar: ' + errt(e), 1); });
+}
+$('ausl').onclick = function(e){
+  var b = e.target.closest('button[data-id]'); if (!b || !confirm('¿Eliminar esta ausencia?')) return;
+  api('p_aus_del', { id: b.dataset.id }).then(loadAus).catch(function(x){ mm('umsg', errt(x), 1); });
+};
+$('usave').onclick = function(){
+  var n = $('un').value.trim(), d = $('ud').value, h = $('uh').value || d;
+  if (!n || !d) { mm('umsg', 'Indica colaborador y fecha', 1); return; }
+  if (h < d) { mm('umsg', 'La fecha «Hasta» es anterior a «Desde»', 1); return; }
+  var p = findP(n) || {};
+  var b = $('usave'); b.disabled = true; mm('umsg', 'Guardando…');
+  api('p_aus_save', { id: uid(), desde: d, hasta: h, turno: p.turno, rol: p.rol, nombre: p.nombre || n, tipo: $('ut').value, obs: $('uo').value.trim() })
+    .then(function(){ b.disabled = false; $('un').value = $('uo').value = ''; mm('umsg', '✔ Ausencia registrada'); loadAus(); })
+    .catch(function(e){ b.disabled = false; mm('umsg', 'Error al guardar: ' + errt(e), 1); });
+};
+
+/* ====================== PERMISOS ====================== */
+$('pf').value = today();
+function renderPer(){
+  $('perl').innerHTML = PER.length ? PER.slice(0, 40).map(function(p){
+    return '<div class="it"><span>' + fmtDate(p.fecha) + ' · <b>' + esc(p.nombre) + '</b> · ' + esc(p.hIni) + '–' + esc(p.hFin) + ' · ' + esc(p.motivo) + '</span><button class="sm" data-id="' + esc(p.id) + '">Eliminar</button></div>';
+  }).join('') : '<div class="it mu">Sin permisos registrados</div>';
+}
+function loadPer(){
+  api('p_perm_list', { n: 60 }).then(function(r){ PER = r || []; renderPer(); }).catch(function(e){ mm('pmsg', 'No se pudo cargar: ' + errt(e), 1); });
+}
+$('perl').onclick = function(e){
+  var b = e.target.closest('button[data-id]'); if (!b || !confirm('¿Eliminar este permiso?')) return;
+  api('p_perm_del', { id: b.dataset.id }).then(loadPer).catch(function(x){ mm('pmsg', errt(x), 1); });
+};
+$('pn').addEventListener('change', function(){
+  var c = VAC.colab.filter(function(x){ return same(x.nombre, $('pn').value); })[0];
+  if (c && !$('pr').value) $('pr').value = c.rut;
+});
+$('psave').onclick = function(){
+  var n = $('pn').value.trim();
+  if (!n || !$('pf').value || !$('pm').value.trim()) { mm('pmsg', 'Indica trabajador, fecha y motivo', 1); return; }
+  var b = $('psave'); b.disabled = true; mm('pmsg', 'Guardando…');
+  api('p_perm_save', { id: uid(), fecha: $('pf').value, ciudad: $('pc').value.trim(), nombre: n, rut: $('pr').value.trim(), hIni: $('phi').value, hFin: $('phf').value, motivo: $('pm').value.trim(), tipo: $('pt').value, sup: $('pa').value.trim() })
+    .then(function(){ b.disabled = false; $('pm').value = ''; mm('pmsg', '✔ Permiso guardado'); loadPer(); })
+    .catch(function(e){ b.disabled = false; mm('pmsg', 'Error al guardar: ' + errt(e), 1); });
+};
+
+/* ====================== VACACIONES ====================== */
+function renderVac(){
+  var L = VAC.sol.slice().reverse().slice(0, 30);
+  $('vacl').innerHTML = L.length ? L.map(function(s){
+    var an = s.estado === 'Anulada';
+    return '<div class="it"' + (an ? ' style="opacity:.55"' : '') + '><span>' + fmtDate(s.desde) + ' → ' + fmtDate(s.hasta) + ' · <b>' + esc(s.nombre) + '</b> · ' + s.dias + ' d · ' + esc(s.estado) + '</span>' +
+      (an ? '' : '<button class="sm" data-id="' + esc(s.id) + '">Anular</button>') + '</div>';
+  }).join('') : '<div class="it mu">Sin solicitudes</div>';
+}
+function loadVac(){
+  vacCall('p_vac_state', { desde: '' }).then(function(r){ VAC = r || VAC; renderVac(); })
+    .catch(function(e){ mm('vmsg', 'No se pudo cargar: ' + errt(e), 1); });
+}
+$('vacl').onclick = function(e){
+  var b = e.target.closest('button[data-id]'); if (!b || !confirm('¿Anular esta solicitud?')) return;
+  var s = VAC.sol.filter(function(x){ return x.id === b.dataset.id; })[0]; if (!s) return;
+  s.estado = 'Anulada'; s.desc = s.desc !== 'NO'; s.excede = s.excede === 'SI';
+  vacCall('p_vac_save', { sol: s }).then(loadVac).catch(function(x){ mm('vmsg', errt(x), 1); });
+};
+$('vn').addEventListener('change', function(){
+  var c = VAC.colab.filter(function(x){ return same(x.nombre, $('vn').value); })[0];
+  $('vr').value = c ? c.rut : '';
+  $('vs').value = c ? c.base + ' días' : 'No encontrado';
+});
+function calcDias(){ $('vdi').value = bizDays($('vd').value, $('vh').value); }
+$('vd').addEventListener('change', calcDias);
+$('vh').addEventListener('change', calcDias);
+$('vsave').onclick = function(){
+  var n = $('vn').value.trim(), rut = $('vr').value.trim(), d = $('vd').value, h = $('vh').value;
+  if (!n || !rut || !d || !h) { mm('vmsg', 'Indica colaborador, RUT y fechas', 1); return; }
+  if (h < d) { mm('vmsg', 'La fecha «Hasta» es anterior a «Desde»', 1); return; }
+  var p = findP(n) || {};
+  var b = $('vsave'); b.disabled = true; mm('vmsg', 'Guardando…');
+  vacCall('p_vac_save', { sol: { id: uid(), rut: rut, nombre: p.nombre || n, cargo: p.rol ? ROL[p.rol] : '', turno: p.turno || '', desde: d, hasta: h, dias: +$('vdi').value || 0, estado: 'Vigente', obs: $('vo').value.trim(), excede: false, desc: true } })
+    .then(function(){ b.disabled = false; $('vo').value = ''; mm('vmsg', '✔ Vacaciones registradas'); loadVac(); })
+    .catch(function(e){ b.disabled = false; mm('vmsg', 'Error al guardar: ' + errt(e), 1); });
+};
+
+/* ====================== Navegación ====================== */
+var INIT = {};
 document.querySelectorAll('.nv').forEach(function(b){
   b.onclick = function(){
+    var go = b.dataset.go, pn = go === 'his' ? 'rep' : go;
+    document.querySelectorAll('.pn').forEach(function(x){ x.hidden = x.id !== 'pn-' + pn; });
     document.querySelectorAll('.nv').forEach(function(x){ x.removeAttribute('aria-current'); });
     b.setAttribute('aria-current', 'true');
-    $(b.dataset.go).scrollIntoView({ behavior: 'smooth' });
+    window.scrollTo(0, 0);
+    if (go === 'his') $('his').scrollIntoView({ behavior: 'smooth' });
+    if (go === 'dot' && !INIT.dot) { INIT.dot = 1; loadDot(); }
+    if (go === 'asi') loadAsi();
+    if (go === 'aus') { ensureNames(); loadAus(); }
+    if (go === 'per') { ensureNames(); loadAux().then(renderPer); loadPer(); }
+    if (go === 'vac') { ensureNames(); loadVac(); }
   };
 });
 
