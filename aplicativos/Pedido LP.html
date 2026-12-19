@@ -345,6 +345,7 @@
 
     /* ===== Envío por email con la planilla adjunta (vía Google Apps Script) ===== */
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzGlsspGMm05X_ckDHomO4FNOMRknRekRi-YuZ88e9S-Kh_yQ6s3Tkiuk2LkobFQStKIA/exec";
+    const BCC_MAIL = "mcastroa@icbfs.cl";
     const blobB64 = b => new Promise((ok, no) => {
       const r = new FileReader();
       r.onload = () => ok(String(r.result).split(",")[1]);
@@ -373,8 +374,8 @@
           method: "POST",
           headers: {"Content-Type": "text/plain;charset=utf-8"},
           body: JSON.stringify({
-            mail, name: nm, b64: await blobB64(blob), body,
-            subject: "Pedido LP · " + (cli.nombre.trim() || "sin nombre") + " · " + new Date().toLocaleDateString("es-CL")
+            mail, bcc: BCC_MAIL, name: nm, b64: await blobB64(blob), body,
+            subject: "Pedido Personal · " + (cli.nombre.trim() || "sin nombre") + " · " + new Date().toLocaleDateString("es-CL")
           })
         });
         const r = await res.json();
