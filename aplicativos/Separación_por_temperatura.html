@@ -95,6 +95,14 @@ let tab='SEC';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fmtDate(){const v=$('fd').value;if(!v)return '—';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
+function locationFromFilename(name){
+ const base=name.replace(/\.[^.]+$/,'');
+ const match=base.match(/^\d{8}_(.+)_([^_]+)$/);
+ if(!match)throw new Error('El nombre del archivo debe tener el formato yyyymmdd_Ciudad_zona (por ejemplo, 20261224_Puerto_Montt_100.xlsx).');
+ const destination=match[1].replace(/_/g,' ').trim(),zone=match[2].trim();
+ if(!destination||!zone)throw new Error('El nombre del archivo debe incluir una ciudad y una zona.');
+ return {destination,zone};
+}
 function saveForm(){
  document.title=`Separación por Temperaturas ${$('fl').value.trim()} ${fmtDate()}`.replace(/\s+/g,' ').trim();
  try{localStorage.setItem('tq_form',JSON.stringify([$('fd').value,$('fl').value,$('fz').value]))}catch(e){}
@@ -129,12 +137,16 @@ $('pr').onclick=()=>window.print();
 $('f').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
+  const location=locationFromFilename(file.name);
   if(typeof XLSX==='undefined')throw new Error('No se pudo cargar el lector de Excel.');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
   const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).slice(1);
   const rows=a.filter(r=>TN[String(r[2]).trim().toUpperCase()]).map(r=>[String(r[2]).trim().toUpperCase(),String(r[3]),String(r[4]),String(r[5]),Number(r[6])||0]);
   if(!rows.length)throw new Error('No se encontraron filas SEC/CON/FRI en la columna C.');
-  DATA={t:String(a[0][1]||''),rows};render();
+  DATA={t:String(a[0][1]||''),rows};
+  $('fl').value=location.destination;
+  $('fz').value=location.zone;
+  saveForm();render();
  }catch(err){alert(err.message)}
  e.target.value='';
 };
