@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis 90 días</title>
+<meta name="claude:search" content="Seguimiento de un plan personal de transformación de 90 días. Permite marcar hábitos diarios, tareas semanales, revisiones de domingo, finanzas mensuales y ver el avance en una cuadrícula de 90 días.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#12312e;--mut:#5b716e;--ac:#0f6b5c;--on:#fff;--sun:#e8a317;--line:#cfdcd8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1d1b;--card:#152b28;--ink:#e6f1ee;--mut:#9ab3ae;--ac:#4fc3ad;--on:#06211d;--line:#2a4541;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1d1b;--card:#152b28;--ink:#e6f1ee;--mut:#9ab3ae;--ac:#4fc3ad;--on:#06211d;--line:#2a4541;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 96px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+h1{font-size:34px;font-weight:800}h2{font-size:19px;margin:22px 0 8px}
+p{margin:4px 0;color:var(--mut)}
+.box{background:var(--card);border-radius:14px;padding:4px 14px}
+label{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+label:last-child{border:0}
+label span{flex:1}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac);flex:none}
+input[type=number]{width:110px}
+input,textarea,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
+textarea{width:100%;min-height:64px;margin:4px 0 10px}
+button{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:14px 0}
+.grid button{aspect-ratio:1;padding:0;border-radius:4px;background:var(--line);border:0}
+.grid .a{background:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.grid .b{background:var(--ac)}
+.grid .now{outline:2px solid var(--sun);outline-offset:1px}
+progress{width:100%;height:8px;accent-color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;padding:10px 0}
+nav button[aria-current=true]{background:var(--ac);color:var(--on)}
+</style>
+</head>
+<body>
+<main id="app"><p>Cargando tus datos…</p></main>
+<nav id="nav"></nav>
+<script>
+const START=new Date(2026,11,28);
+const HAB=["Planifiqué mis 3 prioridades","Avancé en una tarea de alto impacto","Hice movimiento o actividad física","Momento de conexión o disfrute","Cerré el día y preparé mañana"];
+const W=`Diagnóstico completo|Registrar actividades;Medir tiempo de cada una;Revisar ingresos, gastos y compromisos;Evaluar descanso, energía y estrés;Definir 3 objetivos para marzo;Pausar una actividad de baja prioridad
+Orden financiero y profesional|Crear presupuesto mensual;Separar gastos personales y de negocio;Ver qué genera ingresos y qué consume;Elegir proyecto prioritario;Definir su propuesta de valor;Limitar tiempo a actividades secundarias
+Construcción de hábitos|Rutina estable de descanso;Movimiento diario;Planificar el día siguiente;Reducir interrupciones;Reservar tiempo personal
+Primera revisión|Comparar tiempo con la semana 1;Automatizar, delegar o eliminar;Objetivo comercial del proyecto;Evaluar presupuesto;Revisar energía y satisfacción
+Enfoque profesional|Bloques de trabajo concentrado;Definir oferta profesional;Identificar clientes o usuarios;Preparar presentación;Medir tiempo sin valor
+Validación y resultados|Conversar con clientes o usuarios;Comprobar demanda;Ajustar propuesta;Priorizar resultados verificables;Revisar ingresos y costos
+Sistema personal|Automatizar una tarea;Planificación semanal reutilizable;Reducir compromisos;Revisar descanso y bienestar;Tiempo para relaciones
+Consolidación a 60 días|Revisar los 60 días;Identificar qué funciona;Ajustar proyecto;Evaluar finanzas;Corregir hábitos insostenibles
+Mejorar el sistema|Repetir lo que dio resultado;Reducir tareas de bajo impacto;Revisar distribución del tiempo;Mantener hábitos con energía;Identificar lo que funciona sin mí
+Estabilidad financiera|Comparar con el primer mes;Revisar margen de proyectos;Evaluar ahorro y obligaciones;Ajustar presupuesto;Estrategia a 6 meses
+Calidad de vida|Revisar relaciones;Experiencias fuera del trabajo;Recuperar una actividad que disfruto;Evaluar estrés y satisfacción;Definir cambios de rutina
+Consolidación|Revisar las 6 áreas;Mantener hábitos útiles;Eliminar dispersión;Objetivos para 90 días más;Revisión mensual
+Evaluación final (días 85–90)|Comparar indicadores;Evaluar objetivos;Identificar cambios;Documentar hábitos;3 objetivos del trimestre`.split("\n").map(l=>{const[t,x]=l.split("|");return{t,x:x.split(";")}});
+const GOALS=["Carrera: 1 proyecto consolidado con resultados","Finanzas: presupuesto y seguimiento mensual","Ingresos: mejorar el neto recurrente, si es viable","Salud: rutina sostenible de descanso y movimiento","Hábitos: 4 de 5 en el 80% de los días","Relaciones: 2 espacios de calidad por semana","Felicidad: evaluación semanal y una actividad gratificante","Tiempo: recuperar 3 horas semanales"];
+const QS=["¿Qué mejoró mi vida?","¿Qué consumió tiempo sin aportar?","¿Qué avance profesional o financiero logré?","¿Cómo estuvo mi energía y descanso?","¿Qué disfruté de verdad?","¿Qué dejaré de hacer?","Mis 3 prioridades"];
+const $=id=>document.getElementById(id);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=Math.min(89,Math.max(0,Math.round((add(new Date(),0)-START)/864e5)));
+let tab="Hoy",day=today,week=Math.min(12,Math.floor(today/7)),D={},col=null,status="",timers={},queue={};
+try{D=JSON.parse(localStorage.getItem("d90"))||{}}catch(e){}
+const get=k=>D[k]||{};
+function push(k){queue[k]=(queue[k]||Promise.resolve()).then(()=>col.doc(k).set(D[k])).catch(()=>{status="No se pudo sincronizar; quedó guardado en este equipo.";$("st").textContent=status})}
+function set(k,f,v){D[k]={...get(k),[f]:v,t:Date.now()};try{localStorage.setItem("d90",JSON.stringify(D))}catch(e){}
+if(col){clearTimeout(timers[k]);timers[k]=setTimeout(()=>push(k),600)}}
+const check=(k,f,txt)=>`<label><input type="checkbox" data-k="${k}" data-f="${f}" ${get(k)[f]?"checked":""}><span>${txt}</span></label>`;
+const num=(k,f,txt)=>`<label><span>${txt}</span><input type="number" inputmode="decimal" data-k="${k}" data-f="${f}" value="${get(k)[f]??""}"></label>`;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const area=(k,f,txt)=>`<p>${txt}</p><textarea data-k="${k}" data-f="${f}">${esc(get(k)[f])}</textarea>`;
+const dk=i=>"d-"+iso(add(START,i));
+const done=i=>HAB.filter((_,h)=>get(dk(i))["h"+h]).length;
+const head=(t,s)=>`<h1>${t}</h1><p>${s}</p>`;
+const nice=d=>d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});
+const V={
+Hoy(){const k=dk(day);return head("Día "+(day+1)+" de 90",nice(add(START,day)))+
+`<div class="row"><button data-day="-1">Día anterior</button><button data-day="1">Día siguiente</button></div>
+<h2>Compromisos: ${done(day)} de 5</h2><progress max="5" value="${done(day)}"></progress><div class="box">${HAB.map((h,i)=>check(k,"h"+i,h)).join("")}</div>
+<h2>Registro</h2><div class="box">${num(k,"sueno","Horas de sueño")+num(k,"mov","Minutos de movimiento")+num(k,"energia","Energía (1–10)")+num(k,"satis","Satisfacción (1–10)")}</div>${area(k,"nota","Avance del día y pendientes")}`},
+Plan(){const w=W[week];return head(week<12?"Semana "+(week+1):"Cierre",w.t+". Fase "+(week<4?1:week<8?2:3))+
+`<select id="wk" aria-label="Semana">${W.map((x,i)=>`<option value="${i}" ${i==week?"selected":""}>${i<12?"Semana "+(i+1)+": ":""}${x.t}</option>`).join("")}</select>
+<h2>Tareas</h2><div class="box">${w.x.map((t,i)=>check("plan",week+"-"+i,t)).join("")}</div>`},
+Semana(){const k="w-"+week;return head("Revisión "+(week+1),"20 minutos cada domingo. Cambia de semana en Plan.")+
+`<div class="box">${num(k,"satis","Satisfacción (1–10)")+num(k,"estres","Estrés (1–10)")+num(k,"horas","Horas en prioridades")+num(k,"rec","Horas recuperadas")+num(k,"calidad","Espacios de calidad")}</div>${QS.map((q,i)=>area(k,"q"+i,q)).join("")}`},
+Dinero(){const m=["2026-12","2027-01","2027-02","2027-03"];return head("Finanzas","Montos en pesos, por mes.")+m.map(x=>{const k="fin-"+x,f=get(k);return `<h2>${new Date(x+"-02T12:00").toLocaleDateString("es-CL",{month:"long",year:"numeric"})}</h2><div class="box">${num(k,"ing","Ingresos")+num(k,"gas","Gastos")+num(k,"comp","Compromisos y deudas")+num(k,"aho","Ahorro")}<label><span>Disponible</span><b>$${((+f.ing||0)-(+f.gas||0)-(+f.comp||0)).toLocaleString("es-CL")}</b></label></div>`}).join("")},
+Avance(){const n=today+1,ok=[...Array(n).keys()].filter(i=>done(i)>=4).length,tot=W.reduce((a,w)=>a+w.x.length,0),t=W.reduce((a,w,j)=>a+w.x.filter((_,i)=>get("plan")[j+"-"+i]).length,0);
+return head(Math.round(ok/n*100)+"%","de los días con 4 o más compromisos. Meta: 80%.")+
+`<div class="grid">${[...Array(90).keys()].map(i=>`<button aria-label="Día ${i+1}" data-go="${i}" class="${done(i)>=4?"b":done(i)?"a":""} ${i==today?"now":""}"></button>`).join("")}</div>
+<h2>Tareas del plan: ${t} de ${tot}</h2><progress max="${tot}" value="${t}"></progress><h2>Objetivos al día 90</h2><div class="box">${GOALS.map((g,i)=>check("plan","g"+i,g)).join("")}</div>`}};
+function render(){$("app").innerHTML=V[tab]()+`<p id="st" role="status">${status}</p>`;
+$("nav").innerHTML=Object.keys(V).map(n=>`<button data-tab="${n}" aria-current="${n==tab}">${n}</button>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.tab)tab=d.tab;else if(d.day)day=Math.min(89,Math.max(0,day+ +d.day));else if(d.go){day=+d.go;tab="Hoy"}else return;render();scrollTo(0,0)});
+document.addEventListener("input",e=>{const x=e.target,d=x.dataset;if(d.k&&x.type!="checkbox")set(d.k,d.f,x.value)});
+document.addEventListener("change",e=>{const x=e.target;if(x.id=="wk"){week=+x.value;render()}else if(x.type=="checkbox"){set(x.dataset.k,x.dataset.f,x.checked);render()}});
+(async()=>{
+const wait=p=>Promise.race([p,new Promise((_,r)=>setTimeout(r,10000))]);
+try{const c=window.claude;const db=c&&await wait(c.use("db")),user=c&&await wait(c.use("user"));
+if(!db||!user)throw 0;
+const ref=db.collection("data/users/"+await user.id());
+const snap=await wait(ref.get()),remote={};
+snap.docs.forEach(s=>remote[s.id]={...s.data()});
+col=ref;
+for(const k in remote)if(!D[k]||remote[k].t>=D[k].t)D[k]=remote[k];
+for(const k in D)if(!remote[k]||D[k].t>remote[k].t)push(k);
+}catch(e){status="Sin sincronización: los datos se guardan solo en este equipo."}
+render()})();
+</script>
+</body>
+</html>
+
