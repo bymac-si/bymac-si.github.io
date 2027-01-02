@@ -8,7 +8,7 @@
 <link rel="icon" href="https://www.icbfs.cl/wp-content/uploads/2022/01/cropped-favicon-32x32.jpg" sizes="32x32">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d22;--mut:#6c6c78;--mu:#6c6c78;--line:#e2e2e8;--brand:#ed2750;--soft:#fdecef;--ok:#1a8f4d;--er:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d22;--mut:#6c6c78;--mu:#6c6c78;--line:#e2e2e8;--brand:#ed2750;--soft:#fdecef;--ok:#1a8f4d;--er:#c62828;--teams:#6264a7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#131316;--card:#1c1c21;--ink:#f2f2f5;--mut:#9b9ba7;--mu:#9b9ba7;--line:#2c2c34;--soft:#3a1821;--ok:#3ccf7a;--er:#ff6b6b}}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
@@ -34,6 +34,7 @@ button{padding:9.5px 18.5px;border:1.5px solid var(--brand);border-radius:8px;ba
 button:disabled{opacity:.6;cursor:wait}
 button.p{background:var(--brand);border-color:var(--brand);color:#fff}
 button.w{background:#25d366;border-color:#25d366;color:#04210f}
+button.teams{background:var(--teams);border-color:var(--teams);color:#fff}
 pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
 .msg{font-size:14px;min-height:1.3em;margin-top:8px;color:var(--ok);font-weight:600}
 .msg.e{color:var(--er)}
@@ -88,6 +89,7 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13.5px/1.5 ui-monos
 <div class="b">
 <button class="p" id="bsave">💾 Solo guardar</button>
 <button class="w" id="bwa">WhatsApp</button>
+<button class="teams" id="bteams">Copiar para Teams</button>
 <button id="bmail">Email</button>
 <button id="bcopy">Copiar texto</button>
 <button id="bnew">Nuevo</button>
@@ -290,14 +292,25 @@ function msg(t, err){
 
 function upd(){ $('prev').textContent = text(data()); }
 
-function copy(t){
+function copy(t, successText){
   var a = document.createElement('textarea');
   a.value = t;
   document.body.appendChild(a);
   a.select();
-  try { document.execCommand('copy'); msg('Texto copiado'); }
+  try {
+    if (!document.execCommand('copy')) throw new Error('No se pudo copiar');
+    msg(successText || 'Texto copiado');
+  }
   catch (e) { msg('No se pudo copiar', 1); }
   document.body.removeChild(a);
+}
+
+function teamsHtml(t){
+  function escape(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function formatLine(s){ return escape(s).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>'); }
+  return t.split(/\n\s*\n/).map(function(block){
+    return '<p>' + block.split('\n').map(formatLine).join('<br>') + '</p>';
+  }).join('');
 }
 
 function renderHist(list){
@@ -407,6 +420,22 @@ $('bmail').onclick = function(){
 $('bcopy').onclick = function(){
   if (!validar()) return;
   copy(text(data()));
+  guardar();
+};
+
+$('bteams').onclick = async function(){
+  if (!validar()) return;
+  var t = text(data());
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error('Rich clipboard unavailable');
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/plain': new Blob([t], { type:'text/plain' }),
+      'text/html': new Blob([teamsHtml(t)], { type:'text/html' })
+    })]);
+    msg('Texto con formato copiado para Teams');
+  } catch (e) {
+    copy(t, 'Texto copiado; pega en Teams');
+  }
   guardar();
 };
 
