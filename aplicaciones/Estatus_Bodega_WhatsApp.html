@@ -19,6 +19,7 @@
       --frio: #2f6fdb;
       --cong: #0e8fa8;
       --wa: #1fa855;
+      --teams: #6264a7;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px)
@@ -195,6 +196,11 @@
     .btn.wa {
       background: var(--wa);
       border-color: var(--wa)
+    }
+
+    .btn.teams {
+      background: var(--teams);
+      border-color: var(--teams)
     }
 
     .tabs {
@@ -413,9 +419,9 @@
         </section>
         <section class="panel">
           <h2>3) Mensaje</h2><textarea id="out" spellcheck="false"></textarea>
-          <div class="actions"><button class="btn wa" id="bWa">Enviar por WhatsApp</button><button class="btn gray"
-              id="bCopy">Copiar</button><button class="btn gray" id="bReset">Limpiar datos</button><span class="toast"
-              id="toast"></span></div>
+          <div class="actions"><button class="btn wa" id="bWa">Enviar por WhatsApp</button><button class="btn teams"
+              id="bTeams">Copiar para Teams</button><button class="btn gray" id="bCopy">Copiar</button><button
+              class="btn gray" id="bReset">Limpiar datos</button><span class="toast" id="toast"></span></div>
           <div class="hint" style="margin-top:8px">El texto se actualiza solo al cambiar datos; puedes editarlo a mano
             antes de enviar.</div>
         </section>
@@ -518,6 +524,30 @@
       let txt = $('out').value.trim(); if (!txt) {toast('Activa al menos una temperatura'); return }
       let d = S.phone.replace(/\D/g, ''); if (d.length === 9) d = '56' + d;
       window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(txt), '_blank', 'noopener')
+    };
+    function teamsHtml(text) {
+      const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const bold = s => escape(s).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+      return text.split(/\n\s*\n/).map(block => '<p>' + block.split('\n').map(bold).join('<br>') + '</p>').join('');
+    }
+    $('bTeams').onclick = async () => {
+      let el = $('out'), text = el.value.trim();
+      if (!text) {toast('Activa al menos una temperatura'); return }
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error('Rich clipboard unavailable');
+        const html = teamsHtml(text);
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([text], {type: 'text/plain'}),
+            'text/html': new Blob([html], {type: 'text/html'})
+          })
+        ]);
+        toast('Texto con formato copiado para Teams');
+      } catch (e) {
+        el.select();
+        document.execCommand('copy');
+        toast('Texto copiado; pega en Teams');
+      }
     };
     $('bCopy').onclick = async () => {let el = $('out'); try {await navigator.clipboard.writeText(el.value)} catch (e) {el.select(); document.execCommand('copy')} toast('Mensaje copiado')};
     $('bReset').onclick = () => {S.t = {seco: blank(), cong: blank(), frio: blank()}; build(); update()};
